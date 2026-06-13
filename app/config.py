@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False, alias="DEBUG")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
-    database_url: str = Field(default="******db:5432/sahadev", alias="DATABASE_URL")
+    database_url: str = Field(default="sqlite:///./sahadev.db", alias="DATABASE_URL")
 
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     openweather_api_key: str = Field(default="", alias="OPENWEATHER_API_KEY")

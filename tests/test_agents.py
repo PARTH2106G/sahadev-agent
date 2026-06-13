@@ -1,8 +1,8 @@
 """Agent orchestration tests."""
 
 from app.agents.reflection_agent import ReflectionAgent
-from app.workflows.sahadev_workflow import SAHADEVWorkflow
 from app.db.schemas import IntelligenceInput, PredictionOutput, RecommendationOutput, RiskLevel, ThreatAssessment
+from app.workflows.sahadev_workflow import SAHADEVWorkflow
 
 
 def test_reflection_flags_low_confidence() -> None:
@@ -28,7 +28,8 @@ def test_reflection_flags_low_confidence() -> None:
 
     reflection = agent.run(threat, prediction, recommendation)
 
-    assert reflection.weak_evidence
+    assert "Low threat confidence" in reflection.weak_evidence
+    assert "Low prediction confidence" in reflection.weak_evidence
     assert reflection.prediction_quality < 70
 
 

@@ -1,6 +1,6 @@
 """ORM models for SAHADEV memory."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -18,7 +18,7 @@ class Mission(Base):
     status: Mapped[str] = mapped_column(String(40), default="pending")
     threat_score: Mapped[float] = mapped_column(Float, default=0.0)
     risk_level: Mapped[str] = mapped_column(String(20), default="LOW")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     predictions: Mapped[list["Prediction"]] = relationship(back_populates="mission", cascade="all, delete-orphan")
     recommendations: Mapped[list["Recommendation"]] = relationship(back_populates="mission", cascade="all, delete-orphan")
@@ -34,7 +34,7 @@ class IntelligenceReport(Base):
     mission_id: Mapped[int | None] = mapped_column(ForeignKey("missions.id"), nullable=True)
     report_type: Mapped[str] = mapped_column(String(60), default="fused")
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     mission: Mapped[Mission | None] = relationship(back_populates="intelligence_reports")
 
@@ -49,7 +49,7 @@ class Prediction(Base):
     mission_success_probability: Mapped[float] = mapped_column(Float, default=0.0)
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
     payload: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     mission: Mapped[Mission | None] = relationship(back_populates="predictions")
 
@@ -64,7 +64,7 @@ class Recommendation(Base):
     primary_action: Mapped[str] = mapped_column(Text, default="")
     alternatives: Mapped[dict] = mapped_column(JSON, default=dict)
     mitigation: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     mission: Mapped[Mission | None] = relationship(back_populates="recommendations")
 
@@ -78,4 +78,4 @@ class Memory(Base):
     category: Mapped[str] = mapped_column(String(50), default="analysis")
     content: Mapped[dict] = mapped_column(JSON, default=dict)
     notes: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))

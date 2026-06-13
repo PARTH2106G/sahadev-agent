@@ -7,6 +7,12 @@ from app.utils.ml_models import MLModelManager
 
 logger = get_logger(__name__)
 
+MIN_CONFIDENCE = 50.0
+MAX_CONFIDENCE = 98.0
+CONFIDENCE_BASE = 100.0
+ANOMALY_PENALTY = 4.0
+MODEL_DRIFT_PENALTY = 0.5
+
 
 class PredictionService:
     """Generate mission predictions from threat context."""
@@ -44,7 +50,17 @@ class PredictionService:
         if not failure_points:
             failure_points.append("No dominant failure point identified")
 
-        confidence = max(50.0, min(98.0, 100 - (payload.anomaly_count * 4 + abs(model_out["random_forest"] - model_out["xgboost"]) * 0.5)))
+        confidence = max(
+            MIN_CONFIDENCE,
+            min(
+                MAX_CONFIDENCE,
+                CONFIDENCE_BASE
+                - (
+                    payload.anomaly_count * ANOMALY_PENALTY
+                    + abs(model_out["random_forest"] - model_out["xgboost"]) * MODEL_DRIFT_PENALTY
+                ),
+            ),
+        )
 
         output = PredictionOutput(
             mission_success_probability=round(mission_success, 2),

@@ -1,7 +1,6 @@
 """Logging helpers for SAHADEV."""
 
 import logging
-from app.config import get_settings
 
 
 LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
@@ -10,8 +9,12 @@ LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
 def configure_logging(level: str | None = None) -> None:
     """Configure global logging."""
 
-    selected_level = (level or get_settings().log_level).upper()
-    logging.basicConfig(level=selected_level, format=LOG_FORMAT)
+    if level is None:
+        from app.config import get_settings
+
+        level = get_settings().log_level
+
+    logging.basicConfig(level=level.upper(), format=LOG_FORMAT)
 
 
 def get_logger(name: str) -> logging.Logger:

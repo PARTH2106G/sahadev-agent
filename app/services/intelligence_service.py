@@ -1,6 +1,6 @@
 """Service for intelligence collection and fusion."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.core.logger import get_logger
 from app.db.schemas import IntelligenceInput
@@ -29,7 +29,7 @@ class IntelligenceService:
             "sources": source_sizes,
             "weather_conditions": payload.weather_data,
             "terrain_conditions": payload.terrain_data,
-            "assessment_time": datetime.utcnow().isoformat(),
+            "assessment_time": datetime.now(timezone.utc).isoformat(),
             "assessment": "Unified assessment generated from multi-source intelligence",
         }
 

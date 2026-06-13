@@ -19,6 +19,8 @@ except Exception:  # pragma: no cover
     START = "START"
     StateGraph = None
 
+DEFAULT_RESOURCE_LEVEL = 80.0
+
 
 class WorkflowState(TypedDict, total=False):
     """Workflow state container."""
@@ -55,7 +57,7 @@ class SAHADEVWorkflow:
             threat_score=threat.threat_score,
             weather_severity=float(validated.get("weather_conditions", {}).get("severity", 20)),
             terrain_difficulty=float(validated.get("terrain_conditions", {}).get("difficulty", 20)),
-            resource_level=80.0,
+            resource_level=DEFAULT_RESOURCE_LEVEL,
             anomaly_count=len(threat.anomalies),
         )
         prediction = self.prediction_agent.run(prediction_payload)
@@ -89,7 +91,7 @@ class SAHADEVWorkflow:
                 threat_score=threat["threat_score"],
                 weather_severity=float(state["validated"].get("weather_conditions", {}).get("severity", 20)),
                 terrain_difficulty=float(state["validated"].get("terrain_conditions", {}).get("difficulty", 20)),
-                resource_level=80.0,
+                resource_level=DEFAULT_RESOURCE_LEVEL,
                 anomaly_count=len(threat.get("anomalies", [])),
             )
             return {"prediction": self.prediction_agent.run(prediction_payload).model_dump()}

@@ -1,5 +1,8 @@
 """FastAPI application entrypoint."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api.routes.dashboard import router as dashboard_router
@@ -14,19 +17,21 @@ from app.db.database import init_db
 settings = get_settings()
 configure_logging(settings.log_level)
 
-app = FastAPI(title=settings.app_name, version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Initialize resources on app lifecycle start."""
+
+    init_db()
+    yield
+
+
+app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 app.include_router(intelligence_router)
 app.include_router(prediction_router)
 app.include_router(recommendation_router)
 app.include_router(history_router)
 app.include_router(dashboard_router)
-
-
-@app.on_event("startup")
-def startup_event() -> None:
-    """Initialize database on startup."""
-
-    init_db()
 
 
 @app.get("/")
